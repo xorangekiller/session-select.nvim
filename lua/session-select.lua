@@ -353,7 +353,11 @@ function M.save_session(params)
             vim.fn.mkdir(M.options.storage_path)
         end
 
-        if next(vim.fs.find(name, { path = M.options.storage_path })) == nil then
+        -- Wrap vim.fs.find() in parentheses so that only its first return
+        -- value (the matches) is passed to next(). Neovim 0.13.0 and newer
+        -- also return an errors table as a second value, which would
+        -- otherwise be interpreted by next() as a key.
+        if next((vim.fs.find(name, { path = M.options.storage_path }))) == nil then
             vim.cmd.mksession({ args = { path } })
             M.current_session = name
             print("session saved: " .. path .. "\n")
